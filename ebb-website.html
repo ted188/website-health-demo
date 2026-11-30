@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ebb Wellbeing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Pixelify+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: one dark scroll, full-bleed bands, content in a 1180px column; particle hero, then alternating copy + frosted data cards. Single dark look by choice. */
+:root{
+  --bg:#0A0A0B;
+  --card:#141417;
+  --card-glass:rgba(22,22,26,.72);
+  --line:#26262C;
+  --fg:#EEECF3;
+  --muted:#A9A6B2;
+  --faint:#6E6B78;
+  --lav:#CDB9FF;
+  --lav-dim:#7C6CB0;
+  --lime:#E6F04F;
+  --lime-ink:#141408;
+  --sage:#D8EE8C;
+  --font-display:"Pixelify Sans","Silkscreen",ui-monospace,"Courier New",monospace;
+  --font-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --wrap:1180px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-weight:300;font-size:16px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:var(--fg)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:8px}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(72px,10vw,128px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lav);box-shadow:0 0 10px var(--lav)}
+.h-pixel{font-family:var(--font-display);font-weight:400;letter-spacing:.01em;line-height:1}
+.h2{font-size:clamp(34px,5.2vw,60px);line-height:1.02}
+.lead{font-size:clamp(20px,2.2vw,26px);line-height:1.25;font-weight:400;color:var(--fg)}
+.lead .dim{color:var(--muted)}
+.body{color:var(--muted);max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#1B1B20;border:1px solid var(--line);font-size:13px;color:var(--fg);font-weight:400}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--lav)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:#1F1F25;color:var(--fg);font:500 14px/1 var(--font-ui);text-decoration:none;cursor:pointer;transition:background .2s,transform .2s}
+.btn:hover{background:#2A2A31}
+.btn-cta{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.btn-cta:hover{background:#F0F87A}
+.btn:active{transform:translateY(1px)}
+.card{background:var(--card-glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.note{font-size:12px;color:var(--faint)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* NAV */
+.nav{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:6px;border-radius:16px;background:rgba(20,20,23,.78);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);max-width:calc(100% - 32px);white-space:nowrap}
+.nav .logo{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#24242A;text-decoration:none}
+.nav .logo span{font-family:var(--font-display);font-size:18px;color:var(--lav)}
+.nav .clock{font-size:14px;padding:0 10px;color:var(--fg);font-weight:400}
+.nav .sep{width:1px;height:22px;background:var(--line)}
+.nav .status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);padding:0 10px}
+.nav .status i{width:6px;height:6px;border-radius:50%;background:#7EE3B5;box-shadow:0 0 8px #7EE3B5}
+.nav .links{display:flex;gap:2px}
+.nav .links a{font-size:13px;text-decoration:none;color:var(--fg);padding:10px 9px;border-radius:10px}
+.nav .links a:hover{background:#24242A}
+.nav .btn{min-height:40px;border-radius:11px;padding:0 14px;font-size:13px}
+@media (max-width:980px){.nav .links,.nav .sep.s2{display:none}}
+@media (max-width:560px){.nav .status,.nav .sep{display:none}.nav .signin{display:none}}
+
+/* HERO */
+.hero{position:relative;overflow:hidden}
+.stage{position:relative;height:clamp(600px,92vh,900px)}
+.stage canvas{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-word{position:absolute;left:0;right:0;top:clamp(130px,22%,220px);text-align:center;font-size:clamp(68px,15.5vw,232px);color:#D9D6E2;white-space:nowrap;letter-spacing:.02em;pointer-events:none;user-select:none}
+.hero-copy{position:absolute;left:0;right:0;bottom:clamp(28px,5vh,56px);z-index:2;pointer-events:none}
+.hero-copy .inner{display:flex;flex-direction:column;gap:16px;max-width:420px;pointer-events:auto}
+.hero-copy .meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-copy .meta .note{color:var(--muted)}
+.hero-copy h1{font-family:var(--font-ui);font-size:clamp(22px,2.3vw,28px);font-weight:400;line-height:1.2}
+.hero-copy h1 .dim{color:#8D8A97;display:block}
+.hero-copy .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero-side{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:clamp(28px,5vh,56px);z-index:2;text-align:right}
+.hero-side .note{color:var(--muted)}
+@media (max-width:760px){
+  .stage{height:clamp(500px,78vh,640px)}
+  .hero-word{top:118px;font-size:12.6vw}
+  .hero-copy{position:relative;bottom:auto;margin-top:-56px;padding-block:0 8px}
+  .hero-copy .inner{max-width:none}
+  .hero-side{display:none}
+}
+
+/* MARQUEE OF SIGNS */
+.signs{padding-block:clamp(72px,10vw,120px) 0}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
+.split > *{min-width:0}
+.stack{display:flex;flex-direction:column;gap:22px}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.vis-card{padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px}
+.vis-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.vis-head .title{font-size:14px;color:var(--fg);font-weight:500}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#0F0F12;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--muted);font:400 12px/1 var(--font-ui);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.seg button[aria-pressed="true"]{background:#2A2A31;color:var(--fg)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+#buildCanvas{width:100%;height:280px;display:block}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.step{padding:24px;display:flex;flex-direction:column;gap:12px}
+.step .n{font-family:var(--font-display);font-size:40px;color:var(--lav);line-height:1}
+.step h3{font-size:19px;font-weight:500}
+.step p{color:var(--muted);font-size:15px}
+@media (max-width:820px){.steps{grid-template-columns:1fr}}
+
+/* CHECK-IN */
+.checkin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin-top:40px}
+.checkin-grid > *{min-width:0}
+@media (max-width:900px){.checkin-grid{grid-template-columns:1fr}}
+.form-card{padding:24px;display:flex;flex-direction:column;gap:18px}
+.slider{display:grid;grid-template-columns:90px minmax(0,1fr) 28px;align-items:center;gap:12px}
+.slider label{font-size:14px;font-weight:500}
+.slider output{font-family:var(--font-display);font-size:20px;color:var(--lav);text-align:right}
+.slider .ends{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:-8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--lav) var(--p,50%),#2A2A31 var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:#2A2A31}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--lav)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--fg);margin-top:-7px;box-shadow:0 0 0 4px rgba(205,185,255,.25)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--fg);box-shadow:0 0 0 4px rgba(205,185,255,.25)}
+.chart-card{padding:22px;display:flex;flex-direction:column;gap:16px}
+.score{display:flex;align-items:baseline;gap:10px}
+.score b{font-family:var(--font-display);font-weight:400;font-size:56px;line-height:1;color:var(--fg)}
+.score span{color:var(--muted);font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:200px;padding-top:8px;border-bottom:1px solid var(--line)}
+.bar{position:relative;border-radius:6px 6px 2px 2px;background:var(--lav);opacity:.82;transition:height .5s cubic-bezier(.2,.8,.2,1);min-height:6px}
+.bar.today{background:var(--lime);opacity:1;box-shadow:0 0 24px rgba(230,240,79,.35)}
+.bar .v{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+.bar.today .v{color:var(--lime)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;font-size:12px;color:var(--faint);text-align:center}
+.days .t{color:var(--lime)}
+.insight{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#0F0F12;border:1px solid var(--line);font-size:14px}
+.insight i{flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+
+/* TOOLS */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.tools > *{min-width:0}
+@media (max-width:980px){.tools{grid-template-columns:1fr 1fr}.tools .breathe{grid-column:1 / -1}}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.tool{padding:22px;display:flex;flex-direction:column;gap:14px}
+.tool h3{font-size:19px;font-weight:500}
+.tool p{color:var(--muted);font-size:15px}
+#breathCanvas{width:100%;height:230px;display:block}
+.breath-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.breath-phase{font-family:var(--font-display);font-size:22px;color:var(--fg)}
+.chat{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.msg{padding:10px 14px;border-radius:16px;max-width:88%}
+.msg.me{align-self:flex-end;background:#2A2A31;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:#1B1830;border:1px solid #2E2850;border-bottom-left-radius:4px}
+.q{display:flex;flex-direction:column;gap:8px}
+.q .qtext{font-size:15px}
+.q .opts{display:flex;flex-wrap:wrap;gap:6px}
+.q .opts button{border:1px solid var(--line);background:#1B1B20;color:var(--fg);border-radius:999px;padding:8px 12px;font:400 13px var(--font-ui);cursor:pointer;min-height:36px}
+.q .opts button[aria-pressed="true"]{background:var(--lav);color:#16121F;border-color:var(--lav)}
+
+/* TEAMS */
+.heat{display:grid;grid-template-columns:110px repeat(8,minmax(0,1fr));gap:5px;font-size:12px}
+.heat .lbl{color:var(--muted);display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat .wk{color:var(--faint);text-align:center}
+.heat .cell{aspect-ratio:1.5;border-radius:5px;max-width:100%}
+.heat .hidden{grid-column:2 / -1;border-radius:6px;border:1px dashed var(--line);color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:12px;padding:6px;text-align:center}
+@media (max-width:520px){.heat{grid-template-columns:72px repeat(8,minmax(0,1fr));gap:3px;font-size:11px}}
+.priv{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.priv li{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:15px}
+.priv li b{color:var(--fg);font-weight:500}
+.priv svg{flex:none;margin-top:3px}
+
+/* PLANS */
+.plans-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px;align-items:stretch}
+.plans > *{min-width:0}
+@media (max-width:900px){.plans{grid-template-columns:1fr}}
+.plan{padding:26px;display:flex;flex-direction:column;gap:18px;position:relative}
+.plan.feature{border-color:#5C5390;background:linear-gradient(180deg,rgba(205,185,255,.10),rgba(22,22,26,.72) 45%)}
+.plan .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plan h3{font-size:20px;font-weight:500}
+.plan .tag{font-size:11px;padding:5px 10px;border-radius:999px;background:var(--lime);color:var(--lime-ink);font-weight:600;letter-spacing:.02em}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font-family:var(--font-display);font-weight:400;font-size:54px;line-height:1}
+.price span{color:var(--muted);font-size:14px}
+.plan .who{color:var(--muted);font-size:15px}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;flex:1}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li::before{content:"";flex:none;width:10px;height:10px;margin-top:7px;background:var(--lav);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);border-radius:2px;opacity:.85}
+.plan .btn{width:100%}
+.yearly-save{font-size:12px;color:var(--lime)}
+
+/* FAQ */
+.faq{display:grid;gap:10px;margin-top:32px}
+.faq details{padding:18px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.faq summary{cursor:pointer;font-size:17px;font-weight:400;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--font-display);color:var(--lav);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--muted);margin-top:10px;max-width:70ch}
+
+/* FOOTER */
+footer{border-top:1px solid var(--line);padding-block:40px 56px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.foot .big{font-family:var(--font-display);font-size:clamp(48px,9vw,120px);line-height:.9;color:#25232C}
+.crisis{max-width:460px;padding:18px 20px;border-radius:18px;border:1px solid #3A3450;background:#15131D;font-size:14px;color:var(--muted)}
+.crisis b{color:var(--fg);font-weight:500}
+
+/* MODAL */
+dialog{border:1px solid var(--line);border-radius:24px;background:#111114;color:var(--fg);padding:0;width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px)}
+dialog::backdrop{background:rgba(5,5,6,.72);backdrop-filter:blur(6px)}
+.modal{padding:26px;display:flex;flex-direction:column;gap:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.modal h3{font-size:22px;font-weight:500}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#1B1B20;color:var(--fg);cursor:pointer;font-size:18px;line-height:1}
+.summary{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:#0F0F12;border:1px solid var(--line);font-size:14px}
+.summary b{font-weight:500}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted)}
+.field input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0F0F12;color:var(--fg);padding:0 14px;font:400 15px var(--font-ui)}
+.field input:focus{outline:2px solid var(--lav);outline-offset:1px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.check input{margin-top:3px;accent-color:var(--lav);width:16px;height:16px}
+.err{font-size:13px;color:#FFB4A8}
+.success{text-align:center;align-items:center}
+.success .big{font-family:var(--font-display);font-size:44px;color:var(--lime);line-height:1}
+</style>
+</head>
+<body>
+
+
+<nav class="nav" aria-label="Main">
+  <a class="logo" href="#top" aria-label="Back to top"><span>e</span></a>
+  <span class="clock tnum" id="clock">09:00:00</span>
+  <span class="sep"></span>
+  <span class="status"><i></i>Today's check-in is open</span>
+  <span class="sep s2"></span>
+  <div class="links">
+    <a href="#signs">Signs</a>
+    <a href="#checkin">Check-in</a>
+    <a href="#tools">Tools</a>
+    <a href="#teams">Teams</a>
+    <a href="#plans">Plans</a>
+  </div>
+  <a class="btn signin" href="#plans">Sign in</a>
+  <a class="btn btn-cta" href="#plans">Start free</a>
+</nav>
+
+<main id="top">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="stage" id="stage">
+      <div class="hero-word h-pixel" aria-hidden="true">BREATHE OUT</div>
+      <canvas id="figure" aria-hidden="true"></canvas>
+    </div>
+      <div class="hero-side">
+        <p class="note">Particles respond to your cursor.<br>Breathing pace: 6 breaths a minute.</p>
+      </div>
+      <div class="hero-copy">
+        <div class="wrap">
+          <div class="inner">
+            <div class="meta">
+              <span class="chip"><span class="dot"></span>Early access</span>
+              <span class="note">Working name: Ebb</span>
+            </div>
+            <h1>Ebb notices when work starts wearing you down.<span class="dim">So you can rest before you run out.</span></h1>
+            <div class="ctas">
+              <a class="btn btn-cta" href="#plans">See plans</a>
+              <a class="btn" href="#checkin">Try a check-in</a>
+            </div>
+          </div>
+        </div>
+      </div>
+  </header>
+
+  <!-- SIGNS -->
+  <section class="signs" id="signs">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">The slow build</span>
+        <h2 class="h2 h-pixel">Burnout rarely arrives in one day.</h2>
+        <p class="lead">It builds over weeks.<span class="dim"> Most people only notice it once it is already affecting their sleep, their work and the people around them.</span></p>
+        <p class="body">These are things people often describe in the weeks before they hit a wall. Ebb helps you spot them while they are still small.</p>
+        <div class="chips" aria-label="Common early signs">
+          <span class="chip">Tired after a full night's sleep</span>
+          <span class="chip">Dreading Monday on Sunday</span>
+          <span class="chip">Answering email at 11 PM</span>
+          <span class="chip">Skipping lunch to keep up</span>
+          <span class="chip">Feeling detached from work</span>
+          <span class="chip">Short with people you like</span>
+        </div>
+      </div>
+      <div class="card vis-card">
+        <div class="vis-head">
+          <span class="title">Six weeks of stress, one dot per check-in</span>
+          <div class="seg" role="group" aria-label="Pattern">
+            <button type="button" aria-pressed="true" data-pattern="build">Without Ebb</button>
+            <button type="button" aria-pressed="false" data-pattern="ebb">With early nudges</button>
+          </div>
+        </div>
+        <canvas id="buildCanvas" role="img" aria-label="Dot matrix chart. Without early nudges, daily stress rises steadily over six weeks. With early nudges from day 17, stress levels off and falls."></canvas>
+        <div class="vis-head">
+          <div class="legend">
+            <span><i style="background:var(--lav)"></i>Daily stress</span>
+            <span><i style="background:var(--sage)"></i>Energy</span>
+            <span><i style="background:var(--lime)"></i>First nudge, day 17</span>
+          </div>
+          <span class="note">Illustrative pattern, not real user data</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="wrap">
+      <span class="eyebrow">How it works</span>
+      <h2 class="h2 h-pixel" style="margin-top:18px;max-width:14ch">Thirty seconds a day.</h2>
+      <div class="steps">
+        <div class="card step">
+          <span class="n">1</span>
+          <h3>Check in</h3>
+          <p>Rate your mood, stress, energy, sleep and workload. Add a line about your day if you want to.</p>
+        </div>
+        <div class="card step">
+          <span class="n">2</span>
+          <h3>See your patterns</h3>
+          <p>Weekly views show what drains you and what helps, such as late meetings, short nights or days without breaks.</p>
+        </div>
+        <div class="card step">
+          <span class="n">3</span>
+          <h3>Act early</h3>
+          <p>Get a small, specific suggestion when things start to slide: a breathing break, a boundary, or a nudge to talk to someone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECK-IN -->
+  <section id="checkin" style="padding-top:0">
+    <div class="wrap">
+      <div class="split" style="align-items:end">
+        <div class="stack">
+          <span class="eyebrow">Try it</span>
+          <h2 class="h2 h-pixel">How was today?</h2>
+        </div>
+        <p class="lead">Move the sliders.<span class="dim"> Your score lands in the yellow bar, next to an example week. Nothing you enter here is saved.</span></p>
+      </div>
+      <div class="checkin-grid">
+        <form class="card form-card" id="checkinForm" onsubmit="return false">
+          <div class="vis-head"><span class="title">Daily check-in</span><span class="note" id="todayLabel">Today</span></div>
+          <div class="slider">
+            <label for="s-mood">Mood</label>
+            <input id="s-mood" type="range" min="1" max="5" step="1" value="3" data-k="mood">
+            <output for="s-mood">3</output>
+            <div class="ends"><span>Low</span><span>Great</span></div>
+          </div>
+          <div class="slider">
+            <label for="s-stress">Stress</label>
+            <input id="s-stress" type="range" min="1" max="5" step="1" value="4" data-k="stress">
+            <output for="s-stress">4</output>
+            <div class="ends"><span>Calm</span><span>Overloaded</span></div>
+          </div>
+          <div class="slider">
+            <label for="s-energy">Energy</label>
+            <input id="s-energy" type="range" min="1" max="5" step="1" value="2" data-k="energy">
+            <output for="s-energy">2</output>
+            <div class="ends"><span>Drained</span><span>Charged</span></div>
+          </div>
+          <div class="slider">
+            <label for="s-sleep">Sleep</label>
+            <input id="s-sleep" type="range" min="1" max="5" step="1" value="2" data-k="sleep">
+            <output for="s-sleep">2</output>
+            <div class="ends"><span>Poor</span><span>Restful</span></div>
+          </div>
+          <div class="slider">
+            <label for="s-workload">Workload</label>
+            <input id="s-workload" type="range" min="1" max="5" step="1" value="4" data-k="workload">
+            <output for="s-workload">4</output>
+            <div class="ends"><span>Light</span><span>Too much</span></div>
+          </div>
+        </form>
+        <div class="card chart-card">
+          <div class="vis-head">
+            <span class="title">Wellbeing this week</span>
+            <div class="seg" role="group" aria-label="Range">
+              <button type="button" aria-pressed="false" disabled>Day</button>
+              <button type="button" aria-pressed="true">Week</button>
+              <button type="button" aria-pressed="false" disabled>Month</button>
+            </div>
+          </div>
+          <div class="score"><b class="tnum" id="score">48</b><span>today, out of 100</span></div>
+          <div class="bars" id="bars" role="img" aria-label="Bar chart of daily wellbeing scores this week"></div>
+          <div class="days" id="days"></div>
+          <div class="insight" aria-live="polite"><i></i><span id="insight">High stress after a short night.</span></div>
+          <span class="note">Mon to Sat are example values. The score averages your five answers, with stress and workload counted in reverse.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="tools" style="padding-top:0">
+    <div class="wrap">
+      <span class="eyebrow">When you need a reset</span>
+      <h2 class="h2 h-pixel" style="margin-top:18px;max-width:16ch">Small tools for heavy days.</h2>
+      <div class="tools">
+        <div class="card tool breathe">
+          <div class="breath-row">
+            <h3>Breathing break</h3>
+            <span class="note">2 min</span>
+          </div>
+          <canvas id="breathCanvas" aria-hidden="true"></canvas>
+          <div class="breath-row">
+            <span class="breath-phase" id="breathPhase" aria-live="polite">Ready</span>
+            <button class="btn btn-cta" type="button" id="breathBtn">Start</button>
+          </div>
+          <p>In for 4, hold for 4, out for 6. Follow the ring.</p>
+        </div>
+        <div class="card tool">
+          <h3>Wellbeing companion</h3>
+          <div class="chat" aria-label="Example conversation">
+            <div class="msg me">I can't switch off after work lately.</div>
+            <div class="msg ai">That sounds tiring. When did you last have an evening without checking messages?</div>
+            <div class="msg me">Honestly, I don't remember.</div>
+            <div class="msg ai">Want to try a small experiment? Pick one evening this week to mute work apps at 7 PM, and we'll see how your next check-in looks.</div>
+          </div>
+          <p class="note">The companion helps you reflect. It is not a therapist and never gives a diagnosis. If things feel heavy, it points you to professional help.</p>
+        </div>
+        <div class="card tool">
+          <h3>Monthly self-check</h3>
+          <div class="q">
+            <span class="note">Question 3 of 12</span>
+            <p class="qtext">In the past two weeks, how often have you felt emotionally drained by your work?</p>
+            <div class="opts" role="group" aria-label="Answer">
+              <button type="button" aria-pressed="false">Never</button>
+              <button type="button" aria-pressed="false">Sometimes</button>
+              <button type="button" aria-pressed="true">Often</button>
+              <button type="button" aria-pressed="false">Almost always</button>
+            </div>
+          </div>
+          <p>A short reflection on exhaustion, distance from work and balance, with suggestions based on your answers.</p>
+          <p class="note">A reflection tool, not a medical test.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="teams" style="padding-top:0">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">For teams</span>
+        <h2 class="h2 h-pixel">See the trend, never the person.</h2>
+        <p class="body">Companies get an anonymous view of how teams are doing, so they can fix what causes stress, like workload or meeting overload, instead of asking people to cope harder.</p>
+        <ul class="priv">
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="7" width="12" height="8" rx="2" fill="none" stroke="#CDB9FF" stroke-width="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#CDB9FF" stroke-width="1.5"/></svg><span><b>Sharing is opt-in.</b> Employees choose whether their check-ins count toward team trends.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="6" r="2.2" fill="none" stroke="#CDB9FF" stroke-width="1.5"/><circle cx="11" cy="6" r="2.2" fill="none" stroke="#CDB9FF" stroke-width="1.5"/><path d="M1.5 14c.5-2.5 2-3.5 3.5-3.5s3 1 3.5 3.5M7.5 14c.5-2.5 2-3.5 3.5-3.5s3 1 3.5 3.5" fill="none" stroke="#CDB9FF" stroke-width="1.5"/></svg><span><b>Groups of 8 or more.</b> Smaller teams are hidden so nobody can be singled out.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M8 2v12" stroke="#CDB9FF" stroke-width="1.5" transform="rotate(45 8 8)"/></svg><span><b>No individual answers, ever.</b> Not to managers, not to HR.</span></li>
+        </ul>
+      </div>
+      <div class="card vis-card">
+        <div class="vis-head">
+          <span class="title">Average stress by team, last 8 weeks</span>
+          <span class="note">Sample dashboard</span>
+        </div>
+        <div class="heat" id="heat" role="img" aria-label="Heatmap of average weekly stress for five teams. Customer Support rises sharply in weeks 6 to 8. The Legal team is hidden because it has fewer than 8 people."></div>
+        <div class="vis-head">
+          <div class="legend">
+            <span><i style="background:rgba(205,185,255,.18)"></i>Lower</span>
+            <span><i style="background:rgba(205,185,255,.95)"></i>Higher</span>
+            <span><i style="background:var(--lime)"></i>Needs attention</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section id="plans" style="padding-top:0">
+    <div class="wrap">
+      <div class="plans-head">
+        <div class="stack" style="gap:18px">
+          <span class="eyebrow">Plans</span>
+          <h2 class="h2 h-pixel">Start free. Stay as long as it helps.</h2>
+        </div>
+        <div class="stack" style="gap:8px;align-items:flex-end">
+          <div class="seg" role="group" aria-label="Billing period">
+            <button type="button" aria-pressed="true" data-bill="m">Monthly</button>
+            <button type="button" aria-pressed="false" data-bill="y">Yearly</button>
+          </div>
+          <span class="yearly-save">Yearly saves 2 months</span>
+        </div>
+      </div>
+      <div class="plans" id="plans-grid"></div>
+      <p class="note" style="margin-top:16px">Prices are placeholders while pricing is decided. Cancel any time.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <span class="eyebrow">Questions</span>
+      <div class="faq">
+        <details><summary>Is Ebb a replacement for therapy?</summary><p>No. Ebb helps you notice patterns and build healthier habits. It does not diagnose burnout or any other condition, and it is not a substitute for a doctor, psychologist or therapist. When your answers suggest you are struggling, Ebb shows you where to find professional support.</p></details>
+        <details><summary>Can my employer see my check-ins?</summary><p>No. On a team plan, your employer only sees anonymous averages for groups of 8 or more people, and only if you choose to share. Your individual answers, reflections and companion chats stay private to you.</p></details>
+        <details><summary>How long does a check-in take?</summary><p>About thirty seconds. Five sliders and an optional sentence about your day.</p></details>
+        <details><summary>What happens when the trial ends?</summary><p>You choose. Keep the paid plan, or drop back to Free and keep your check-in history.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="stack" style="gap:10px">
+      <span class="big" aria-hidden="true">EBB</span>
+      <span class="note">Working name. Concept site, 2026.</span>
+    </div>
+    <div class="crisis">
+      <b>If you are in crisis right now,</b> please contact your local emergency number or a crisis line in your country. Ebb is a wellbeing tool and cannot respond to emergencies.
+    </div>
+  </div>
+</footer>
+
+<dialog id="subDialog" aria-labelledby="subTitle">
+  <form class="modal" id="subForm" novalidate>
+    <div class="modal-head">
+      <div class="stack" style="gap:6px">
+        <span class="eyebrow" id="subEyebrow">Personal plan</span>
+        <h3 id="subTitle">Start your 14-day trial</h3>
+      </div>
+      <button class="x" type="button" id="subClose" aria-label="Close">×</button>
+    </div>
+    <div class="summary"><span id="subPlan">Personal, monthly</span><b class="tnum" id="subPrice">€6 / month</b></div>
+    <div class="field">
+      <label for="subEmail">Email</label>
+      <input id="subEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+    </div>
+    <div class="field" id="companyField" hidden>
+      <label for="subCompany">Company name</label>
+      <input id="subCompany" type="text" autocomplete="organization">
+    </div>
+    <div class="field" id="seatsField" hidden>
+      <label for="subSeats">Number of people (8 or more)</label>
+      <input id="subSeats" type="number" min="8" value="25" inputmode="numeric">
+    </div>
+    <label class="check"><input type="checkbox" id="subAgree"> <span>I understand Ebb is a wellbeing tool and not medical care.</span></label>
+    <p class="err" id="subErr" hidden></p>
+    <button class="btn btn-cta" type="submit" id="subSubmit">Start trial</button>
+    <p class="note">Preview only. No account is created and no payment is taken.</p>
+  </form>
+  <div class="modal success" id="subDone" hidden>
+    <span class="big">DONE</span>
+    <h3 id="doneTitle">You're in.</h3>
+    <p class="body" id="doneText">In the real app, your first check-in would start now.</p>
+    <p class="note">Preview only. Nothing was saved or charged.</p>
+    <button class="btn" type="button" id="doneClose">Close</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+/* clock */
+const clock = document.getElementById('clock');
+function tick(){const d=new Date();clock.textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
+tick(); setInterval(tick,1000);
+
+/* ---------- HERO PARTICLE FIGURE ---------- */
+const stage = document.getElementById('stage');
+const fc = document.getElementById('figure');
+const fx = fc.getContext('2d');
+let W=0,H=0,pts=[],mouse={x:-9999,y:-9999,nx:0,ny:0};
+const small = window.innerWidth < 700;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function smooth(e0,e1,x){const t=Math.max(0,Math.min(1,(x-e0)/(e1-e0)));return t*t*(3-2*t)}
+function buildFigure(){
+  pts=[];
+  const k = small?0.55:1;
+  // head: ellipsoid
+  const HR={x:.34,y:.44,z:.38}, HC={x:0,y:-.56,z:0};
+  for(let i=0;i<4600*k;i++){
+    const u=rnd(-1,1), th=rnd(0,Math.PI*2), s=Math.sqrt(1-u*u);
+    let nx=s*Math.cos(th), ny=u, nz=s*Math.sin(th);
+    let x=HR.x*nx, y=HR.y*ny, z=HR.z*nz;
+    // jaw taper
+    if(y>0.1){const t=(y-0.1)/0.34; x*=1-0.32*t; z*=1-0.15*t;}
+    // nose bump + brow
+    if(nz<-0.6 && Math.abs(x)<0.06 && y>-0.05 && y<0.12) z-=0.06*(1-Math.abs(x)/0.06);
+    let shade=0;
+    // eye sockets
+    if(nz<-0.4 && y>-0.1 && y<0.0 && Math.abs(Math.abs(x)-0.13)<0.07) shade=-0.45;
+    pts.push(mk(x+HC.x,y+HC.y,z+HC.z,nx,ny,nz,shade,0));
+  }
+  // neck
+  for(let i=0;i<500*k;i++){
+    const y=rnd(-.18,.12), th=rnd(0,Math.PI*2), r=.15+.03*smooth(.0,.12,y);
+    pts.push(mk(r*Math.cos(th),y,r*.9*Math.sin(th),Math.cos(th),0,Math.sin(th),-.15,0));
+  }
+  // shoulders / torso
+  for(let i=0;i<10000*k;i++){
+    const y=.04+1.06*Math.pow(Math.random(),1.25), th=rnd(0,Math.PI*2);
+    const tt=Math.min(1,(y-.04)/.5);
+    const w=.18+.74*Math.sin(Math.PI/2*Math.pow(tt,.8))+.05*smooth(.6,1.1,y);
+    const d=.15+.2*Math.sin(Math.PI/2*tt);
+    // rounded shoulder top
+    let yy=y;
+    const xx=w*Math.cos(th), zz=d*Math.sin(th);
+    if(y<.34){ yy=y + 0.0; }
+    pts.push(mk(xx,yy,zz,Math.cos(th)/w,0,Math.sin(th)/d,0,1));
+  }
+}
+function mk(x,y,z,nx,ny,nz,shade,body){
+  const l=Math.hypot(nx,ny,nz)||1;
+  return {x,y,z,nx:nx/l,ny:ny/l,nz:nz/l,shade,body,ph:Math.random()*6.28,sp:rnd(.6,1.6),ox:0,oy:0};
+}
+function lerp(a,b,t){return a+(b-a)*t}
+const LAV=[205,185,255], LIME=[222,240,120];
+function resizeFig(){
+  const r=stage.getBoundingClientRect(); W=r.width; H=r.height;
+  fc.width=W*DPR; fc.height=H*DPR; fx.setTransform(DPR,0,0,DPR,0,0);
+}
+let t0=performance.now();
+function drawFig(now){
+  const t=(now-t0)/1000;
+  fx.clearRect(0,0,W,H);
+  const S=Math.min(H/2.15, W*0.36);
+  const cx=W*(W>1000?0.56:0.5), cy=H-1.02*S;
+  // bottom glow
+  const g=fx.createRadialGradient(cx,H+S*0.1,10,cx,H+S*0.1,S*1.5);
+  g.addColorStop(0,'rgba(222,240,120,.38)');g.addColorStop(.45,'rgba(205,185,255,.10)');g.addColorStop(1,'rgba(10,10,11,0)');
+  fx.fillStyle=g;fx.fillRect(0,0,W,H);
+  const ry=(reduce?0:Math.sin(t*.22)*.32)+mouse.nx*.45;
+  const rx=-.06+mouse.ny*.12;
+  const cyr=Math.cos(ry), syr=Math.sin(ry), cxr=Math.cos(rx), sxr=Math.sin(rx);
+  const breath = reduce?0:Math.sin(t*2*Math.PI/10);
+  const L={x:-.5,y:-.55,z:-.67};
+  const f=3.2, base=small?2:2.3;
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i];
+    let x=p.x, y=p.y, z=p.z;
+    if(p.body){ x*=1+.018*breath; z*=1+.03*breath; y-=.01*breath*(1.1-y);}
+    else { y-=.012*breath; }
+    if(!reduce){ x+=Math.sin(t*p.sp+p.ph)*.004; y+=Math.cos(t*p.sp*1.3+p.ph)*.004; }
+    // rotate Y then X
+    let X=x*cyr - z*syr, Z=x*syr + z*cyr;
+    let Y=y*cxr - Z*sxr; Z=y*sxr + Z*cxr;
+    let nX=p.nx*cyr - p.nz*syr, nZ=p.nx*syr + p.nz*cyr;
+    let nY=p.ny*cxr - nZ*sxr; nZ=p.ny*sxr + nZ*cxr;
+    if(nZ>0.35) continue; // back-facing, skip
+    const sc=f/(f+Z);
+    let sx=cx+X*S*sc, sy=cy+Y*S*sc;
+    // cursor push
+    const dx=sx-mouse.x, dy=sy-mouse.y, d2=dx*dx+dy*dy, R=90;
+    if(d2<R*R){const d=Math.sqrt(d2)||1, push=(1-d/R)*26; p.ox+= (dx/d*push - p.ox)*.2; p.oy+=(dy/d*push-p.oy)*.2;}
+    else {p.ox*=.92;p.oy*=.92;}
+    sx+=p.ox; sy+=p.oy;
+    const lam=Math.max(0,(nX*L.x+nY*L.y+nZ*L.z));
+    const rim=Math.pow(1-Math.abs(nZ),3)*.9;
+    let b=.36+.62*lam+rim*.7+p.shade; b=Math.max(.08,Math.min(1.25,b));
+    const gt=smooth(.35,1.0,y);
+    let a=Math.min(1,b)*(1-smooth(.92,1.12,y));
+    if(a<.03) continue;
+    const r=Math.round(lerp(LAV[0],LIME[0],gt)*Math.min(1,b+.15)), gg=Math.round(lerp(LAV[1],LIME[1],gt)*Math.min(1,b+.15)), bb=Math.round(lerp(LAV[2],LIME[2],gt)*Math.min(1,b+.15));
+    fx.fillStyle='rgba('+r+','+gg+','+bb+','+a.toFixed(2)+')';
+    const s=base*sc;
+    fx.fillRect(sx,sy,s,s);
+  }
+}
+let figVisible=true;
+function loopFig(now){ if(figVisible) drawFig(now); if(!reduce) requestAnimationFrame(loopFig); }
+buildFigure(); resizeFig();
+new ResizeObserver(()=>{resizeFig(); if(reduce) drawFig(performance.now());}).observe(stage);
+new IntersectionObserver(es=>{figVisible=es[0].isIntersecting;}).observe(stage);
+stage.parentElement.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.nx=(mouse.x/r.width-.5);mouse.ny=(mouse.y/r.height-.5); if(reduce) drawFig(performance.now());});
+stage.parentElement.addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999;mouse.nx=mouse.ny=0;});
+requestAnimationFrame(loopFig);
+
+/* ---------- BUILD-UP DOT MATRIX ---------- */
+const bc=document.getElementById('buildCanvas'), bx=bc.getContext('2d');
+let pattern='build', morph=0, morphTarget=0;
+const DAYS=42, ROWS=14;
+function noise(i){return (Math.sin(i*12.9898)*43758.5453)%1}
+const stressA=[], stressB=[], energyA=[], energyB=[];
+for(let i=0;i<DAYS;i++){
+  const wk=i%7, weekend=(wk===5||wk===6);
+  const n=Math.abs(noise(i+3))*.14-.07;
+  let a=.22+.62*(i/(DAYS-1))+n-(weekend?.08*(1-i/DAYS):0);
+  let b=i<17?a:Math.max(.2,a-(.6*smooth(17,30,i)*(i-17)/(DAYS-17))-.05*smooth(17,24,i));
+  if(i>=17) b+= (wk===5||wk===6)?-.06:0;
+  stressA.push(Math.min(.97,Math.max(.1,a))); stressB.push(Math.min(.97,Math.max(.1,b)));
+  energyA.push(Math.min(.95,Math.max(.08,.82-.6*(i/(DAYS-1))+Math.abs(noise(i+11))*.1)));
+  energyB.push(i<17?energyA[i]:Math.min(.9,energyA[i]+.5*smooth(17,32,i)));
+}
+function sizeBuild(){const r=bc.getBoundingClientRect();bc.width=r.width*DPR;bc.height=r.height*DPR;bx.setTransform(DPR,0,0,DPR,0,0);}
+function drawBuild(now){
+  const w=bc.clientWidth, h=bc.clientHeight; bx.clearRect(0,0,w,h);
+  morph+= (morphTarget-morph)*.08;
+  const padL=4, padB=22, padT=10, cw=(w-padL)/DAYS, ch=(h-padB-padT)/ROWS;
+  const dot=Math.max(2,Math.min(cw,ch)*.58);
+  const t=now/1000;
+  for(let i=0;i<DAYS;i++){
+    const v=lerp(stressA[i],stressB[i],morph);
+    const filled=Math.round(v*ROWS);
+    for(let r=0;r<ROWS;r++){
+      const x=padL+i*cw+cw/2-dot/2, y=h-padB-(r+1)*ch+ch/2-dot/2;
+      if(r<filled){
+        const tip=(r===filled-1);
+        const intensity=.45+.55*(r/ROWS);
+        bx.fillStyle='rgba(205,185,255,'+(tip?1:intensity*.85).toFixed(2)+')';
+      } else bx.fillStyle='rgba(255,255,255,.05)';
+      bx.fillRect(x,y,dot,dot);
+    }
+  }
+  // energy as connected small squares line
+  bx.fillStyle='#D8EE8C';
+  for(let i=0;i<DAYS;i++){
+    const v=lerp(energyA[i],energyB[i],morph);
+    const x=padL+i*cw+cw/2, y=h-padB-v*(h-padB-padT);
+    bx.globalAlpha=.95; bx.fillRect(x-dot*.45,y-dot*.45,dot*.9,dot*.9);
+    if(i<DAYS-1){const v2=lerp(energyA[i+1],energyB[i+1],morph), y2=h-padB-v2*(h-padB-padT);
+      for(let s=1;s<4;s++){bx.globalAlpha=.45;bx.fillRect(x+cw*s/4-1,y+(y2-y)*s/4-1,2,2);}}
+  }
+  bx.globalAlpha=1;
+  // nudge marker day 17 (index 16)
+  const mx=padL+16*cw+cw/2;
+  const pulse=reduce?1:.65+.35*Math.sin(t*2.4);
+  bx.fillStyle='rgba(230,240,79,'+(.25+.5*morph)*pulse+')';
+  for(let y=padT;y<h-padB;y+=6) bx.fillRect(mx-1,y,2,3);
+  bx.fillStyle='rgba(230,240,79,'+(.4+.6*morph)+')';
+  bx.fillRect(mx-4,padT-2,8,8);
+  // week axis
+  bx.fillStyle='#6E6B78'; bx.font='11px Inter, system-ui, sans-serif'; bx.textAlign='center';
+  for(let k=0;k<6;k++) bx.fillText('Week '+(k+1), padL+(k*7+3.5)*cw, h-5);
+}
+sizeBuild(); new ResizeObserver(()=>{sizeBuild();drawBuild(performance.now());}).observe(bc);
+let buildVisible=false;
+new IntersectionObserver(es=>{buildVisible=es[0].isIntersecting;}).observe(bc);
+(function lb(now){ if(buildVisible||Math.abs(morphTarget-morph)>.002) drawBuild(now); requestAnimationFrame(lb); })(performance.now());
+document.querySelectorAll('[data-pattern]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-pattern]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+  pattern=b.dataset.pattern; morphTarget=pattern==='ebb'?1:0; if(reduce) morph=morphTarget;
+}));
+
+/* ---------- CHECK-IN ---------- */
+const week=[{d:'Mon',v:71},{d:'Tue',v:66},{d:'Wed',v:58},{d:'Thu',v:52},{d:'Fri',v:60},{d:'Sat',v:74}];
+const barsEl=document.getElementById('bars'), daysEl=document.getElementById('days');
+week.forEach(w=>{const b=document.createElement('div');b.className='bar';b.style.height=w.v+'%';b.innerHTML='<span class="v tnum">'+w.v+'</span>';barsEl.appendChild(b);
+  const s=document.createElement('span');s.textContent=w.d;daysEl.appendChild(s);});
+const todayBar=document.createElement('div');todayBar.className='bar today';todayBar.innerHTML='<span class="v tnum"></span>';barsEl.appendChild(todayBar);
+const ts=document.createElement('span');ts.className='t';ts.textContent='Today';daysEl.appendChild(ts);
+const sliders=[...document.querySelectorAll('#checkinForm input[type=range]')];
+function vals(){const o={};sliders.forEach(s=>o[s.dataset.k]=+s.value);return o;}
+function updateCheckin(){
+  sliders.forEach(s=>{s.nextElementSibling.textContent=s.value;s.style.setProperty('--p',((s.value-1)/4*100)+'%');});
+  const v=vals();
+  const score=Math.round(((v.mood-1)+(v.energy-1)+(v.sleep-1)+(5-v.stress)+(5-v.workload))/20*100);
+  document.getElementById('score').textContent=score;
+  todayBar.style.height=Math.max(4,score)+'%'; todayBar.querySelector('.v').textContent=score;
+  let msg;
+  if(v.stress>=4&&v.sleep<=2) msg='High stress after a short night. A 3-minute breathing break before your next meeting could help.';
+  else if(v.workload>=4&&v.energy<=2) msg='A heavy load on low energy. Try protecting one hour today with no meetings.';
+  else if(v.stress>=4) msg='Stress is up today. A short walk between tasks can help you reset.';
+  else if(v.sleep<=2) msg='Sleep was rough. Keep tonight light and put the screens away early.';
+  else if(v.mood>=4&&v.energy>=4) msg='A good day. Write down what helped so you can repeat it.';
+  else msg='A steady day. Keep your breaks in the calendar.';
+  document.getElementById('insight').textContent=msg;
+  barsEl.setAttribute('aria-label','Bar chart of daily wellbeing scores. '+week.map(w=>w.d+' '+w.v).join(', ')+', today '+score+'.');
+}
+sliders.forEach(s=>s.addEventListener('input',updateCheckin)); updateCheckin();
+
+/* ---------- BREATHING ---------- */
+const brc=document.getElementById('breathCanvas'), brx=brc.getContext('2d');
+const phaseEl=document.getElementById('breathPhase'), brBtn=document.getElementById('breathBtn');
+let breathing=false, brStart=0, brRaf=0;
+const PH=[['Breathe in',4],['Hold',4],['Breathe out',6]], CYC=14;
+function sizeBr(){const r=brc.getBoundingClientRect();brc.width=r.width*DPR;brc.height=r.height*DPR;brx.setTransform(DPR,0,0,DPR,0,0);}
+function breathState(el){
+  let tt=el%CYC;
+  if(tt<4) return {name:PH[0][0],k:smooth(0,1,tt/4)};
+  if(tt<8) return {name:PH[1][0],k:1};
+  return {name:PH[2][0],k:1-smooth(0,1,(tt-8)/6)};
+}
+function drawBr(now){
+  const w=brc.clientWidth,h=brc.clientHeight; brx.clearRect(0,0,w,h);
+  const el=breathing?(now-brStart)/1000:0;
+  const st=breathing?breathState(el):{name:'Ready',k:.35};
+  const R0=Math.min(w,h)*.18, R1=Math.min(w,h)*.44, R=lerp(R0,R1,st.k);
+  const cx=w/2, cy=h/2;
+  const g=brx.createRadialGradient(cx,cy,0,cx,cy,R*1.4);
+  g.addColorStop(0,'rgba(222,240,120,'+(0.08+0.18*st.k)+')');g.addColorStop(1,'rgba(10,10,11,0)');
+  brx.fillStyle=g;brx.fillRect(0,0,w,h);
+  for(let ring=0;ring<3;ring++){
+    const rr=R*(1-ring*.18), n=64-ring*14;
+    for(let i=0;i<n;i++){
+      const a=i/n*Math.PI*2+(breathing&&!reduce?el*.08*(ring%2?-1:1):0);
+      const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr;
+      const c=ring===0?'205,185,255':(ring===1?'190,200,220':'222,240,120');
+      brx.fillStyle='rgba('+c+','+(0.95-ring*.25)+')';
+      const s=3-ring*.6; brx.fillRect(x-s/2,y-s/2,s,s);
+    }
+  }
+  if(breathing){
+    const tt=el%CYC, rem=tt<4?4-tt:tt<8?8-tt:14-tt;
+    phaseEl.textContent=st.name+' · '+Math.ceil(rem);
+    if(el>=120){stopBr();phaseEl.textContent='Done. Nice work.';return;}
+    brRaf=requestAnimationFrame(drawBr);
+  }
+}
+function stopBr(){breathing=false;cancelAnimationFrame(brRaf);brBtn.textContent='Start';drawBr(performance.now());}
+brBtn.addEventListener('click',()=>{
+  if(breathing){stopBr();phaseEl.textContent='Paused';return;}
+  breathing=true;brStart=performance.now();brBtn.textContent='Stop';brRaf=requestAnimationFrame(drawBr);
+});
+sizeBr(); new ResizeObserver(()=>{sizeBr();if(!breathing)drawBr(performance.now());}).observe(brc); drawBr(performance.now());
+
+/* self-check options */
+document.querySelectorAll('.q .opts button').forEach(b=>b.addEventListener('click',()=>{
+  b.parentElement.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+}));
+
+/* ---------- TEAM HEATMAP ---------- */
+const teams=[
+  ['Engineering',[.38,.42,.40,.47,.52,.49,.45,.43]],
+  ['Customer Support',[.44,.46,.50,.55,.61,.72,.81,.86]],
+  ['Sales',[.55,.52,.58,.49,.47,.51,.50,.46]],
+  ['Marketing',[.33,.35,.31,.36,.40,.38,.34,.32]],
+  ['Operations',[.41,.45,.43,.42,.48,.52,.50,.47]],
+];
+const heat=document.getElementById('heat');
+heat.insertAdjacentHTML('beforeend','<span></span>'+Array.from({length:8},(_,i)=>'<span class="wk">W'+(i+1)+'</span>').join(''));
+teams.forEach(([name,vals])=>{
+  let row='<span class="lbl" title="'+name+'">'+name+'</span>';
+  vals.forEach(v=>{
+    const hot=v>=.7;
+    const bg=hot?'rgba(230,240,79,'+(.55+.45*(v-.7)/.3).toFixed(2)+')':'rgba(205,185,255,'+(.12+.9*Math.pow((v-.28)/.45,1.4)).toFixed(2)+')';
+    row+='<span class="cell" style="background:'+bg+(hot?';box-shadow:0 0 14px rgba(230,240,79,.35)':'')+'" title="'+name+': '+Math.round(v*100)+'"></span>';
+  });
+  heat.insertAdjacentHTML('beforeend',row);
+});
+heat.insertAdjacentHTML('beforeend','<span class="lbl">Legal</span><span class="hidden">Hidden: fewer than 8 people</span>');
+
+/* ---------- PLANS ---------- */
+const plans=[
+  {id:'free',name:'Free',m:0,who:'For anyone who wants to start noticing how work affects them.',items:['Daily check-in','Weekly wellbeing overview','3 breathing and reset exercises','Your data, exportable any time'],cta:'Create free account'},
+  {id:'personal',name:'Personal',m:6,feature:true,tag:'Most chosen',who:'For people who want help acting on what they notice.',items:['Everything in Free','Insights and pattern alerts','Full exercise and sleep library','Wellbeing companion','Monthly self-check with suggestions'],cta:'Start 14-day trial'},
+  {id:'team',name:'Team',m:4,per:'person',who:'For companies that want to reduce stress at the source.',items:['Personal plan for every employee','Anonymous team dashboard (groups of 8+)','Pulse surveys','Workload and meeting trend reports','Onboarding session for managers'],cta:'Start team trial'}
+];
+let bill='m';
+const grid=document.getElementById('plans-grid');
+function priceText(p){
+  if(p.m===0) return {big:'€0',small:'forever'};
+  if(bill==='m') return {big:'€'+p.m,small:p.per?'per person / month':'per month'};
+  return {big:'€'+(p.m*10),small:p.per?'per person / year':'per year'};
+}
+function renderPlans(){
+  grid.innerHTML='';
+  plans.forEach(p=>{
+    const pr=priceText(p);
+    const el=document.createElement('article');
+    el.className='card plan'+(p.feature?' feature':'');
+    el.innerHTML='<div class="top"><h3>'+p.name+'</h3>'+(p.tag?'<span class="tag">'+p.tag+'</span>':'')+'</div>'+
+      '<div class="price"><b class="tnum">'+pr.big+'</b><span>'+pr.small+'</span></div>'+
+      '<p class="who">'+p.who+'</p><ul>'+p.items.map(i=>'<li>'+i+'</li>').join('')+'</ul>'+
+      '<button type="button" class="btn '+(p.feature?'btn-cta':'')+'" data-plan="'+p.id+'">'+p.cta+'</button>';
+    grid.appendChild(el);
+  });
+}
+renderPlans();
+document.querySelectorAll('[data-bill]').forEach(b=>b.addEventListener('click',()=>{
+  bill=b.dataset.bill; document.querySelectorAll('[data-bill]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false')); renderPlans();
+}));
+
+/* ---------- SUBSCRIBE DIALOG ---------- */
+const dlg=document.getElementById('subDialog'), form=document.getElementById('subForm'), done=document.getElementById('subDone');
+let current=null;
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('[data-plan]'); if(!b) return;
+  current=plans.find(p=>p.id===b.dataset.plan);
+  const pr=priceText(current);
+  document.getElementById('subEyebrow').textContent=current.name+' plan';
+  document.getElementById('subTitle').textContent=current.m===0?'Create your free account':(current.id==='team'?'Start a 30-day team trial':'Start your 14-day trial');
+  document.getElementById('subPlan').textContent=current.name+(current.m?(bill==='m'?', monthly':', yearly'):'');
+  document.getElementById('subPrice').textContent=pr.big+' '+(current.m?('/ '+(bill==='m'?'month':'year')+(current.per?' per person':'')):'');
+  document.getElementById('companyField').hidden=current.id!=='team';
+  document.getElementById('seatsField').hidden=current.id!=='team';
+  document.getElementById('subSubmit').textContent=current.m===0?'Create account':'Start trial';
+  document.getElementById('subErr').hidden=true;
+  form.hidden=false; done.hidden=true;
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+  setTimeout(()=>document.getElementById('subEmail').focus(),30);
+});
+function closeDlg(){ if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+document.getElementById('subClose').addEventListener('click',closeDlg);
+document.getElementById('doneClose').addEventListener('click',closeDlg);
+dlg.addEventListener('click',e=>{if(e.target===dlg) closeDlg();});
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const err=document.getElementById('subErr');
+  const email=document.getElementById('subEmail').value.trim();
+  const problems=[];
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('Enter an email address like name@example.com.');
+  if(current.id==='team'){
+    if(!document.getElementById('subCompany').value.trim()) problems.push('Add your company name.');
+    if((+document.getElementById('subSeats').value||0)<8) problems.push('Team plans start at 8 people, so team trends stay anonymous.');
+  }
+  if(!document.getElementById('subAgree').checked) problems.push('Tick the box to confirm you understand Ebb is not medical care.');
+  if(problems.length){err.textContent=problems.join(' ');err.hidden=false;return;}
+  form.hidden=true; done.hidden=false;
+  document.getElementById('doneTitle').textContent=current.m===0?'Your free account is ready.':(current.id==='team'?'Your team trial is set up.':'Your trial has started.');
+  document.getElementById('doneText').textContent=current.id==='team'?'In the real app, we would send invite links for your team to '+email+'.':'In the real app, your first check-in would open now and a confirmation would go to '+email+'.';
+});
+})();
+</script>
+
+</body>
+</html>
